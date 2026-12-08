@@ -1,0 +1,548 @@
+{
+  "entities": {
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Configurable institutional details and grading rules for Shree Chakreswory Secondary School.",
+      "type": "object",
+      "properties": {
+        "schoolNameNe": { "type": "string", "description": "School name in Nepali Devanagari" },
+        "schoolNameEn": { "type": "string", "description": "School name in English" },
+        "address": { "type": "string", "description": "Editable school address" },
+        "phone": { "type": "string", "description": "Editable contact phone" },
+        "email": { "type": "string", "description": "Editable contact email" },
+        "establishedYear": { "type": "string", "description": "Editable established year" },
+        "currentAcademicYear": { "type": "string", "description": "Active Nepali academic year e.g. 2083 BS" },
+        "gradingScale": { "type": "array", "description": "Configurable grading scale entries" },
+        "updatedByUid": { "type": "string", "description": "UID of admin who updated settings" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["schoolNameNe", "schoolNameEn", "currentAcademicYear", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authoritative administrator marker document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "displayName", "createdAt"]
+    },
+    "AuthorizedAccount": {
+      "title": "AuthorizedAccount",
+      "description": "Admin-provisioned account authorization and role assignment.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "PARENT", "TEACHER", "ADMIN"] },
+        "displayName": { "type": "string" },
+        "loginId": { "type": "string" },
+        "linkedStudentIds": { "type": "array" },
+        "assignedClassIds": { "type": "array" },
+        "assignedSubjects": { "type": "array" },
+        "studentDocId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "ARCHIVED"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "displayName", "loginId", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated school user profile with server-enforced role.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "PARENT", "TEACHER", "ADMIN"] },
+        "loginId": { "type": "string" },
+        "phone": { "type": "string" },
+        "preferredLanguage": { "type": "string", "enum": ["ne", "en"] },
+        "inviteId": { "type": "string" },
+        "linkedStudentIds": { "type": "array" },
+        "assignedClassIds": { "type": "array" },
+        "assignedSubjects": { "type": "array" },
+        "studentDocId": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "displayName", "role", "preferredLanguage", "active", "createdAt", "updatedAt"]
+    },
+    "AcademicYear": {
+      "title": "AcademicYear",
+      "description": "Configurable academic year record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "active", "createdAt", "updatedAt"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "Configurable class and section from ECD to Grade 10.",
+      "type": "object",
+      "properties": {
+        "nameNe": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "gradeLevel": { "type": "integer" },
+        "section": { "type": "string" },
+        "classTeacherUid": { "type": "string" },
+        "classTeacherName": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameNe", "nameEn", "gradeLevel", "section", "academicYear", "demo", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Subject assigned to a class and teacher.",
+      "type": "object",
+      "properties": {
+        "nameNe": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "code": { "type": "string" },
+        "classId": { "type": "string" },
+        "gradeLevel": { "type": "integer" },
+        "teacherUid": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "fullMarks": { "type": "integer" },
+        "passMarks": { "type": "integer" },
+        "descriptiveOnly": { "type": "boolean" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameNe", "nameEn", "classId", "gradeLevel", "fullMarks", "passMarks", "descriptiveOnly", "demo", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled student record with parent linking and scholarship details.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "admissionNo": { "type": "string" },
+        "fullNameNe": { "type": "string" },
+        "fullNameEn": { "type": "string" },
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "gradeLevel": { "type": "integer" },
+        "section": { "type": "string" },
+        "guardianName": { "type": "string" },
+        "guardianPhone": { "type": "string" },
+        "parentUids": { "type": "array" },
+        "scholarshipName": { "type": "string" },
+        "scholarshipAmount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "ARCHIVED"] },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rollNumber", "admissionNo", "fullNameNe", "fullNameEn", "classId", "className", "gradeLevel", "section", "guardianName", "parentUids", "status", "demo", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily class attendance entry keyed deterministically to prevent duplicates.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "LEAVE"] },
+        "remarks": { "type": "string" },
+        "parentUids": { "type": "array" },
+        "studentUid": { "type": "string" },
+        "markedByUid": { "type": "string" },
+        "markedByName": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "className", "dateKey", "studentId", "studentName", "rollNumber", "status", "parentUids", "markedByUid", "markedByName", "demo", "createdAt", "updatedAt"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Class homework assignment.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "className", "subjectName", "title", "description", "dueDate", "teacherUid", "teacherName", "demo", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Digital study resource organized by grade, subject, and chapter with offline reading body.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "gradeLevel": { "type": "integer" },
+        "subjectName": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "resourceType": { "type": "string", "enum": ["NOTE", "PDF", "IMAGE", "VIDEO", "PICTURE_CARD"] },
+        "contentBody": { "type": "string" },
+        "resourceUrl": { "type": "string" },
+        "fileSizeLabel": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "gradeLevel", "subjectName", "chapterName", "resourceType", "contentBody", "teacherUid", "teacherName", "demo", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Subject-wise multiple-choice practice quiz.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "gradeLevel": { "type": "integer" },
+        "subjectName": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "timeLimitMinutes": { "type": "integer" },
+        "questions": { "type": "array" },
+        "teacherUid": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "gradeLevel", "subjectName", "chapterName", "timeLimitMinutes", "questions", "teacherUid", "demo", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Student quiz attempt score and answer review.",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string" },
+        "quizTitle": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "gradeLevel": { "type": "integer" },
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "selectedAnswers": { "type": "array" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizId", "quizTitle", "subjectName", "gradeLevel", "studentUid", "studentName", "score", "totalQuestions", "selectedAnswers", "demo", "createdAt"]
+    },
+    "Examination": {
+      "title": "Examination",
+      "description": "Examination session and routine schedule.",
+      "type": "object",
+      "properties": {
+        "nameNe": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "gradeLevel": { "type": "integer" },
+        "examDateRange": { "type": "string" },
+        "routineSummary": { "type": "string" },
+        "published": { "type": "boolean" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameNe", "nameEn", "academicYear", "classId", "className", "gradeLevel", "examDateRange", "routineSummary", "published", "demo", "createdAt", "updatedAt"]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Subject-wise examination marks, grades, or ECD descriptive assessments.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string" },
+        "examName": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentUid": { "type": "string" },
+        "parentUids": { "type": "array" },
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "fullMarks": { "type": "integer" },
+        "passMarks": { "type": "integer" },
+        "obtainedMarks": { "type": "number" },
+        "grade": { "type": "string" },
+        "gradePoint": { "type": "number" },
+        "descriptiveAssessment": { "type": "string" },
+        "remarks": { "type": "string" },
+        "published": { "type": "boolean" },
+        "enteredByUid": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examId", "examName", "academicYear", "classId", "className", "studentId", "studentName", "parentUids", "subjectId", "subjectName", "fullMarks", "passMarks", "obtainedMarks", "grade", "gradePoint", "published", "enteredByUid", "demo", "createdAt", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "School or class announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "targetAudience": { "type": "string", "enum": ["ALL", "STUDENTS", "PARENTS", "TEACHERS", "CLASS"] },
+        "targetClassId": { "type": "string" },
+        "priority": { "type": "string", "enum": ["NORMAL", "URGENT"] },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "targetAudience", "priority", "authorUid", "authorName", "demo", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "School academic calendar event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dateBs": { "type": "string" },
+        "dateAd": { "type": "string" },
+        "category": { "type": "string", "enum": ["HOLIDAY", "EXAM", "EVENT", "PTM"] },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "dateBs", "dateAd", "category", "demo", "createdAt", "updatedAt"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Parent-submitted student leave request.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "parentUid": { "type": "string" },
+        "parentName": { "type": "string" },
+        "fromDate": { "type": "string" },
+        "toDate": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "reviewedByUid": { "type": "string" },
+        "reviewNote": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "classId", "className", "parentUid", "parentName", "fromDate", "toDate", "reason", "status", "demo", "createdAt", "updatedAt"]
+    },
+    "TeacherFeedback": {
+      "title": "TeacherFeedback",
+      "description": "Teacher feedback, student achievements, and parent-teacher communication.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "classId": { "type": "string" },
+        "parentUids": { "type": "array" },
+        "studentUid": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "category": { "type": "string", "enum": ["ACADEMIC", "BEHAVIOR", "ACHIEVEMENT", "PARENT_INQUIRY"] },
+        "message": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "classId", "parentUids", "teacherUid", "teacherName", "category", "message", "demo", "createdAt", "updatedAt"]
+    },
+    "TimetableEntry": {
+      "title": "TimetableEntry",
+      "description": "Daily class timetable period.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "dayOfWeek": { "type": "string" },
+        "periodNumber": { "type": "integer" },
+        "timeRange": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "className", "dayOfWeek", "periodNumber", "timeRange", "subjectName", "teacherName", "demo", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "School non-teaching and administrative staff record.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "designation": { "type": "string" },
+        "department": { "type": "string" },
+        "phone": { "type": "string" },
+        "active": { "type": "boolean" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "designation", "department", "active", "demo", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification record.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "targetRole": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "readByUids": { "type": "array" },
+        "demo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "category", "targetRole", "readByUids", "demo", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and attendance audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actorRole": { "type": "string" },
+        "action": { "type": "string" },
+        "targetCollection": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "actorRole", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/schoolSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSettings" },
+      "description": "School settings singleton (/schoolSettings/main)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authoritative admin UID registry."
+    },
+    "/authorizedAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/AuthorizedAccount" },
+      "description": "Admin-authorized account invites and role bindings."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles with server-enforced roles."
+    },
+    "/academicYears/{yearId}": {
+      "schema": { "$ref": "#/entities/AcademicYear" },
+      "description": "Academic years."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/SchoolClass" },
+      "description": "Classes and sections (ECD to Grade 10)."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Class subjects and marks configuration."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student roster and parent links."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records keyed by class_date_student."
+    },
+    "/homework/{homeworkId}": {
+      "schema": { "$ref": "#/entities/Homework" },
+      "description": "Class homework assignments."
+    },
+    "/studyMaterials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Digital study library materials."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Practice quizzes."
+    },
+    "/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Student practice quiz attempts."
+    },
+    "/examinations/{examId}": {
+      "schema": { "$ref": "#/entities/Examination" },
+      "description": "Examination sessions and routines."
+    },
+    "/results/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamResult" },
+      "description": "Student examination results."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "School and class notices."
+    },
+    "/calendarEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Academic calendar events."
+    },
+    "/leaveRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Parent-submitted student leave requests."
+    },
+    "/teacherFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/TeacherFeedback" },
+      "description": "Teacher feedback, achievements, and parent inquiries."
+    },
+    "/timetable/{entryId}": {
+      "schema": { "$ref": "#/entities/TimetableEntry" },
+      "description": "Daily class timetable entries."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "School staff directory."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "In-app notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs."
+    }
+  }
+}

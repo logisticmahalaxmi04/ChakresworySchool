@@ -1,0 +1,6 @@
+{
+  "name": "Chakreswory School",
+  "description": "Digital school management and learning platform for Shree Chakreswory Secondary School (ECD to Grade 10) in Nepal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
